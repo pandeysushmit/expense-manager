@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Monthly Expense Manager</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">₹</div>
+          <div>
+            <strong>Expense Manager</strong>
+            <span>Private monthly budget</span>
+          </div>
+        </div>
+        <nav class="nav" aria-label="Primary">
+          <button class="nav-item active" data-view="dashboard">Dashboard</button>
+          <button class="nav-item" data-view="transactions">Transactions</button>
+          <button class="nav-item" data-view="budgets">Budgets</button>
+          <button class="nav-item" data-view="accounts">Accounts</button>
+          <button class="nav-item" data-view="bills">Bills</button>
+          <button class="nav-item" data-view="settings">Backup</button>
+        </nav>
+        <div class="privacy-note">
+          <strong>Local only</strong>
+          <span>Your records are stored by the local Node server.</span>
+        </div>
+      </aside>
+
+      <main class="content">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow" id="todayLabel"></p>
+            <h1 id="viewTitle">Dashboard</h1>
+          </div>
+          <div class="topbar-actions">
+            <label class="month-picker">
+              <span>Month</span>
+              <input type="month" id="activeMonth" />
+            </label>
+            <span class="server-status" id="serverStatus">Connecting...</span>
+          </div>
+        </header>
+
+        <section class="view active" id="dashboard">
+          <div class="summary-grid">
+            <article class="metric">
+              <span>Income</span>
+              <strong id="incomeTotal">₹0</strong>
+            </article>
+            <article class="metric">
+              <span>Expenses</span>
+              <strong id="expenseTotal">₹0</strong>
+            </article>
+            <article class="metric">
+              <span>Balance</span>
+              <strong id="balanceTotal">₹0</strong>
+            </article>
+            <article class="metric">
+              <span>Budget Left</span>
+              <strong id="budgetLeft">₹0</strong>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="panel">
+              <div class="panel-heading">
+                <h2>Spending by Category</h2>
+                <span id="categoryInsight"></span>
+              </div>
+              <div class="chart-wrap">
+                <canvas id="categoryChart" width="520" height="260"></canvas>
+              </div>
+            </section>
+            <section class="panel">
+              <div class="panel-heading">
+                <h2>Recent Activity</h2>
+                <button class="text-button" data-view-link="transactions">View all</button>
+              </div>
+              <div class="list" id="recentTransactions"></div>
+            </section>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="panel">
+              <div class="panel-heading">
+                <h2>Budget Watch</h2>
+                <span id="budgetInsight"></span>
+              </div>
+              <div class="list" id="budgetWatch"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-heading">
+                <h2>Upcoming Bills</h2>
+                <button class="text-button" data-view-link="bills">Manage</button>
+              </div>
+              <div class="list" id="upcomingBills"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="transactions">
+          <section class="panel">
+            <div class="panel-heading">
+              <h2>All Transactions</h2>
+              <div class="transaction-tools">
+                <div class="segmented" role="group" aria-label="Transaction filter">
+                  <button class="segment active" data-filter="all">All</button>
+                  <button class="segment" data-filter="income">Income</button>
+                  <button class="segment" data-filter="expense">Expense</button>
+                </div>
+                <button class="danger" id="deleteSelectedTransactions" type="button" disabled>Delete Selected (0)</button>
+              </div>
+            </div>
+            <div class="transaction-range">
+              <div class="page-size-shell">
+                <label class="page-size-picker" for="transactionPageSize">
+                  <span>Show</span>
+                  <select id="transactionPageSize">
+                    <option value="10">10</option>
+                    <option value="all">All</option>
+                  </select>
+                </label>
+              </div>
+              <label class="search-field">
+                <span>Search</span>
+                <input type="search" id="transactionSearch" placeholder="Search transactions..." />
+              </label>
+              <div class="date-range-group">
+                <span class="date-range-label">Date range</span>
+                <div class="date-range-fields">
+                  <label>
+                    <span>From</span>
+                    <input type="date" id="rangeFromDate" />
+                  </label>
+                  <label>
+                    <span>To</span>
+                    <input type="date" id="rangeToDate" />
+                  </label>
+                </div>
+                <div class="date-range-actions">
+                  <button class="ghost" type="button" id="applyDateRange">Apply</button>
+                  <button class="ghost" type="button" id="clearDateRange">Clear</button>
+                </div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><input type="checkbox" id="selectAllTransactions" title="Select all visible transactions" /></th>
+                    <th>Date</th>
+                    <th>Details</th>
+                    <th>Account</th>
+                    <th>Amount</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="transactionRows"></tbody>
+              </table>
+            </div>
+            <div class="table-pagination">
+              <span id="transactionPageSummary">Showing 0 to 0 of 0 transactions</span>
+              <div class="pagination-actions">
+                <button class="ghost" type="button" id="transactionPrevPage">Previous</button>
+                <button class="ghost" type="button" id="transactionNextPage">Next</button>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <section class="view" id="budgets">
+          <section class="panel">
+            <div class="panel-heading">
+              <h2>Monthly Budgets</h2>
+              <span>Set limits for each expense category.</span>
+            </div>
+            <form class="entry-form compact" id="budgetForm">
+              <label>
+                <span>Category</span>
+                <select id="budgetCategory"></select>
+              </label>
+              <label>
+                <span>Monthly Limit</span>
+                <input type="number" id="budgetAmount" min="0" step="0.01" required />
+              </label>
+              <button class="primary" type="submit">Set Budget</button>
+            </form>
+            <div class="list" id="budgetRows"></div>
+          </section>
+        </section>
+
+        <section class="view" id="accounts">
+          <section class="panel">
+            <div class="panel-heading">
+              <h2>Accounts & Wallets</h2>
+              <span>Track bank, cash, card, and wallet balances.</span>
+            </div>
+            <form class="entry-form compact" id="accountForm">
+              <label>
+                <span>Name</span>
+                <input type="text" id="accountName" required />
+              </label>
+              <label>
+                <span>Opening Balance</span>
+                <input type="number" id="accountBalance" step="0.01" required />
+              </label>
+              <button class="primary" type="submit">Add Account</button>
+            </form>
+            <div class="card-grid" id="accountRows"></div>
+          </section>
+        </section>
+
+        <section class="view" id="bills">
+          <section class="panel">
+            <div class="panel-heading">
+              <h2>Bill Organizer</h2>
+              <span>Recurring payments and reminders.</span>
+            </div>
+            <form class="entry-form" id="billForm">
+              <label>
+                <span>Name</span>
+                <input type="text" id="billName" required />
+              </label>
+              <label>
+                <span>Amount</span>
+                <input type="number" id="billAmount" min="0" step="0.01" required />
+              </label>
+              <label>
+                <span>Due Date</span>
+                <input type="date" id="billDueDate" required />
+              </label>
+              <label>
+                <span>Repeat</span>
+                <select id="billRepeat">
+                  <option value="monthly">Monthly</option>
+                  <option value="weekly">Weekly</option>
+                  <option value="none">Once</option>
+                </select>
+              </label>
+              <button class="primary" type="submit">Add Bill</button>
+            </form>
+            <div class="list" id="billRows"></div>
+          </section>
+        </section>
+
+        <section class="view" id="settings">
+          <section class="panel">
+            <div class="panel-heading">
+              <h2>Backup & Data</h2>
+              <span>Export, import, or reset the records saved on this machine.</span>
+            </div>
+            <div class="actions-grid">
+              <button class="primary" id="exportJson">Export Backup</button>
+              <button class="ghost" id="exportCsv">Export CSV</button>
+              <button class="ghost" id="exportPdf">Export PDF</button>
+              <label class="file-button">
+                Import Backup
+                <input type="file" id="importJson" accept="application/json" />
+              </label>
+              <label class="file-button">
+                Import CSV
+                <input type="file" id="importCsv" accept=".csv,text/csv" />
+              </label>
+              <button class="danger" id="resetData">Reset Demo Data</button>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

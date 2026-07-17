@@ -1,0 +1,2 @@
+Expense Manager running at http://localhost:3000
+MongoDB connected: mongodb://127.0.0.1:27017 (expense_manager.state)

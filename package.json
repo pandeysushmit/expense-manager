@@ -1,0 +1,21 @@
+{
+  "name": "expense-manager-full-stack",
+  "version": "1.0.0",
+  "description": "Full-stack monthly expense manager with a Node API and browser dashboard.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "check": "node --check server.js && node --check app.js"
+  },
+  "keywords": [
+    "expense",
+    "budget",
+    "node"
+  ],
+  "dependencies": {
+    "mongodb": "^6.7.0"
+  },
+  "author": "",
+  "license": "MIT"
+}
